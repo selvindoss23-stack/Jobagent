@@ -26,7 +26,7 @@ jobs:
           pip install -r requirements.txt
 
       - name: Run all 6 agent unit tests
-        run: pytest -v
+        run: python -m pytest -v
 
       - name: Install Playwright Chromium (cloud headless browser)
         if: github.event_name != 'push'
