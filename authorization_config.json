@@ -1,0 +1,9 @@
+{
+  "mode": "approval_required",
+  "auto_submit_min_score": 85,
+  "max_applications_per_day": 15,
+  "require_resume_uploaded": true,
+  "blocked_companies": [],
+  "approval_timeout_seconds": 120,
+  "dry_run": true
+}

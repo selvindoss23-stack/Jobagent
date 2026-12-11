@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    @page { size: A4; margin: 14mm 16mm; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      color: #1f2937;
+      font-size: 10.5pt;
+      line-height: 1.4;
+      margin: 0;
+    }
+    .header {
+      border-bottom: 1.5px solid #111827;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .header h1 {
+      margin: 0 0 4px 0;
+      font-size: 19pt;
+      color: #111827;
+      letter-spacing: 0.3px;
+    }
+    .contact {
+      font-size: 9.5pt;
+      color: #4b5563;
+    }
+    .contact a { color: #2563eb; text-decoration: none; }
+    h2 {
+      font-size: 11pt;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #111827;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 2px;
+      margin: 12px 0 6px 0;
+    }
+    .item { margin-bottom: 8px; }
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      font-weight: bold;
+      color: #111827;
+    }
+    .item-sub {
+      font-style: italic;
+      color: #4b5563;
+      font-size: 9.5pt;
+      margin-bottom: 3px;
+    }
+    ul { margin: 4px 0 6px 18px; padding: 0; }
+    li { margin-bottom: 2px; }
+    .skills { font-size: 10pt; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>{{ profile.full_name }}</h1>
+    <div class="contact">
+      {{ profile.location }}
+      {% if profile.email %} | {{ profile.email }}{% endif %}
+      {% if profile.phone %} | {{ profile.phone }}{% endif %}
+      {% for label, url in profile.links.items() %}
+        {% if url %} | <a href="{{ url }}">{{ label | title }}</a>{% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if content.tailored_summary %}
+  <h2>Professional Summary</h2>
+  <p>{{ content.tailored_summary }}</p>
+  {% endif %}
+
+  {% if content.highlighted_skills %}
+  <h2>Technical Skills</h2>
+  <p class="skills">{{ content.highlighted_skills | join(" • ") }}</p>
+  {% endif %}
+
+  {% if content.tailored_experience %}
+  <h2>Experience</h2>
+  {% for exp in content.tailored_experience %}
+  <div class="item">
+    <div class="item-header">
+      <span>{{ exp.role or exp.title }} — {{ exp.company }}</span>
+      <span>{{ exp.dates or exp.duration or "" }}</span>
+    </div>
+    {% if exp.bullets %}
+    <ul>
+      {% for bullet in exp.bullets %}
+      <li>{{ bullet }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if content.tailored_projects %}
+  <h2>Projects</h2>
+  {% for proj in content.tailored_projects %}
+  <div class="item">
+    <div class="item-header">
+      <span>{{ proj.name }}</span>
+      <span>{{ proj.tech or "" }}</span>
+    </div>
+    {% if proj.bullets %}
+    <ul>
+      {% for bullet in proj.bullets %}
+      <li>{{ bullet }}</li>
+      {% endfor %}
+    </ul>
+    {% elif proj.description %}
+    <p>{{ proj.description }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if profile.education %}
+  <h2>Education</h2>
+  {% for edu in profile.education %}
+  <div class="item">
+    <div class="item-header">
+      <span>{{ edu.degree or "" }} — {{ edu.institution or edu.school or "" }}</span>
+      <span>{{ edu.dates or edu.year or "" }}</span>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+</body>
+</html>

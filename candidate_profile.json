@@ -1,0 +1,36 @@
+{
+  "full_name": "Your Name",
+  "email": "you@example.com",
+  "phone": "",
+  "location": "India",
+  "work_authorization": "Open to Remote Worldwide / India",
+  "years_of_experience": 2.0,
+  "skills": [
+    "Python",
+    "FastAPI",
+    "Django",
+    "SQL",
+    "REST APIs",
+    "Git"
+  ],
+  "preferred_roles": [
+    "Python Developer",
+    "Backend Engineer",
+    "AI Engineer"
+  ],
+  "min_salary_usd": null,
+  "min_match_score": 75,
+  "deal_breakers": [
+    "security clearance",
+    "us citizen only"
+  ],
+  "summary": "Backend & AI developer experienced in building Python APIs and automation pipelines.",
+  "experience": [],
+  "education": [],
+  "projects": [],
+  "links": {
+    "github": "",
+    "linkedin": "",
+    "portfolio": ""
+  }
+}

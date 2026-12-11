@@ -1,0 +1,48 @@
+name: JobAgent Cloud Pipeline
+
+on:
+  schedule:
+    - cron: "0 */6 * * *" # Runs every 6 hours in the cloud
+  workflow_dispatch:       # Allows manual 1-click run from GitHub UI
+  push:
+    branches: [main]
+
+jobs:
+  test-and-run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run all 6 agent unit tests
+        run: pytest -v
+
+      - name: Install Playwright Chromium (cloud headless browser)
+        if: github.event_name != 'push'
+        run: playwright install chromium --with-deps
+
+      - name: Run 6-Agent Job Pipeline
+        if: github.event_name != 'push'
+        env:
+          LLM_PROVIDER: ${{ secrets.LLM_PROVIDER || 'gemini' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+          SUPABASE_RESUME_BUCKET: ${{ secrets.SUPABASE_RESUME_BUCKET || 'resumes' }}
+          ALERT_EMAIL_ADDRESS: ${{ secrets.ALERT_EMAIL_ADDRESS }}
+          ALERT_EMAIL_APP_PASSWORD: ${{ secrets.ALERT_EMAIL_APP_PASSWORD }}
+          ALERT_IMAP_HOST: ${{ secrets.ALERT_IMAP_HOST || 'imap.gmail.com' }}
+          ALERT_SMTP_HOST: ${{ secrets.ALERT_SMTP_HOST || 'smtp.gmail.com' }}
+        run: python main.py

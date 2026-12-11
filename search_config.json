@@ -1,0 +1,32 @@
+{
+  "target_roles": [
+    "python developer",
+    "backend engineer",
+    "ai engineer",
+    "software engineer"
+  ],
+  "preferred_locations": [
+    "remote",
+    "anywhere",
+    "india"
+  ],
+  "exclude_keywords": [
+    "principal",
+    "staff engineer",
+    "10+ years"
+  ],
+  "remote_only": false,
+  "max_jobs_per_run": 20,
+  "enable_remotive": true,
+  "enable_arbeitnow": true,
+  "enable_email_alerts": false,
+  "email_alert_senders": [
+    "linkedin.com",
+    "naukri.com"
+  ],
+  "greenhouse_boards": [],
+  "lever_boards": [],
+  "ashby_boards": [],
+  "career_urls": [],
+  "rss_feeds": []
+}
