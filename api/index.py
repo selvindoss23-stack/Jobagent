@@ -21,6 +21,14 @@ from config import (
 app = FastAPI(title="JobAgent Admin Dashboard")
 
 
+@app.middleware("http")
+async def vercel_path_rewrite(request: Request, call_next):
+    vpath = request.query_params.get("__path")
+    if vpath:
+        request.scope["path"] = vpath if vpath.startswith("/") else f"/{vpath}"
+    return await call_next(request)
+
+
 def _supabase_creds() -> tuple[str, str]:
     url = os.getenv("SUPABASE_URL", "").rstrip("/")
     key = os.getenv("SUPABASE_KEY", "").strip()
