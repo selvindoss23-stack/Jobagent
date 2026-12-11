@@ -56,7 +56,10 @@ def _save_config(config_key: str, filename: str, data: dict) -> None:
             json={"config_key": config_key, "config_json": data},
             timeout=10.0,
         )
-        resp.raise_for_status()
+        if resp.is_error:
+            raise RuntimeError(f"Supabase {resp.status_code}: {resp.text}")
+    elif os.getenv("VERCEL"):
+        raise RuntimeError("SUPABASE_URL or SUPABASE_KEY is missing in Vercel Environment Variables.")
     else:
         (ROOT_DIR / filename).write_text(json.dumps(data, indent=2), encoding="utf-8")
 
@@ -97,7 +100,7 @@ async def login(password: str = Form(...)):
 
 
 @app.get("/", response_class=HTMLResponse)
-async def dashboard(request: Request, saved: str = ""):
+async def dashboard(request: Request, saved: str = "", error: str = ""):
     if not _is_authorized(request):
         return HTMLResponse(
             """<!DOCTYPE html><html><head><title>JobAgent Login</title>
@@ -150,6 +153,8 @@ async def dashboard(request: Request, saved: str = ""):
         rows_html = "<tr><td colspan='5' style='text-align:center;color:#94a3b8'>No applications logged yet. Run your first workflow in GitHub Actions!</td></tr>"
 
     banner = f"<div class='banner'>Saved {html.escape(saved)} settings!</div>" if saved else ""
+    if error:
+        banner += f"<div class='banner' style='background:#7f1d1d;color:#fee2e2'>Save failed: {html.escape(error)}</div>"
 
     return HTMLResponse(f"""<!DOCTYPE html>
 <html lang="en">
@@ -308,7 +313,11 @@ async def save_search(
             "enable_email_alerts": enable_email_alerts is not None,
         }
     )
-    _save_config("search_config", "search_config.json", cfg.model_dump())
+    try:
+        _save_config("search_config", "search_config.json", cfg.model_dump())
+    except Exception as exc:
+        from urllib.parse import quote_plus
+        return RedirectResponse(f"/?error={quote_plus(str(exc))}", status_code=303)
     return RedirectResponse("/?saved=Search+Filters", status_code=303)
 
 
@@ -340,7 +349,11 @@ async def save_profile(
             "summary": summary,
         }
     )
-    _save_config("candidate_profile", "candidate_profile.json", prof.model_dump())
+    try:
+        _save_config("candidate_profile", "candidate_profile.json", prof.model_dump())
+    except Exception as exc:
+        from urllib.parse import quote_plus
+        return RedirectResponse(f"/?error={quote_plus(str(exc))}", status_code=303)
     return RedirectResponse("/?saved=Profile", status_code=303)
 
 
@@ -364,7 +377,11 @@ async def save_auth(
             "dry_run": dry_run is not None,
         }
     )
-    _save_config("authorization_config", "authorization_config.json", auth.model_dump())
+    try:
+        _save_config("authorization_config", "authorization_config.json", auth.model_dump())
+    except Exception as exc:
+        from urllib.parse import quote_plus
+        return RedirectResponse(f"/?error={quote_plus(str(exc))}", status_code=303)
     return RedirectResponse("/?saved=Authorization+Rules", status_code=303)
 
 
