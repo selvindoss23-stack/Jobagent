@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Optional
 
 import httpx
+from urllib.parse import urlparse
 
 from models import AuthorizationConfig, CandidateProfile, DiscoveryConfig
 
@@ -13,7 +14,9 @@ BASE_DIR = Path(__file__).resolve().parent
 
 def _fetch_supabase_config(config_key: str) -> Optional[dict]:
     """Load a config JSON from Supabase agent_configs table if configured."""
-    url = os.getenv("SUPABASE_URL", "").rstrip("/")
+    raw_url = os.getenv("SUPABASE_URL", "").strip()
+    parsed = urlparse(raw_url)
+    url = f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme and parsed.netloc else raw_url.rstrip("/")
     key = os.getenv("SUPABASE_KEY", "").strip()
     if not url or not key:
         return None

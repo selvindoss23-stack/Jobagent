@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import httpx
+from urllib.parse import urlparse
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 
@@ -30,7 +31,9 @@ async def vercel_path_rewrite(request: Request, call_next):
 
 
 def _supabase_creds() -> tuple[str, str]:
-    url = os.getenv("SUPABASE_URL", "").rstrip("/")
+    raw_url = os.getenv("SUPABASE_URL", "").strip()
+    parsed = urlparse(raw_url)
+    url = f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme and parsed.netloc else raw_url.rstrip("/")
     key = os.getenv("SUPABASE_KEY", "").strip()
     return url, key
 

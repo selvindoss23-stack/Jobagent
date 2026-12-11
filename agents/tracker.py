@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from email.message import EmailMessage
 from pathlib import Path
 from typing import List, Optional, Set
+from urllib.parse import urlparse
 
 import httpx
 
@@ -25,7 +26,11 @@ class TrackerAndNotifierAgent:
     """Agent 6: Updates the cloud database (Supabase or JSON fallback) and sends notifications."""
 
     def __init__(self, fallback_path: Path | None = None):
-        self.supabase_url = os.getenv("SUPABASE_URL", "").rstrip("/")
+        raw_url = os.getenv("SUPABASE_URL", "").strip()
+        parsed = urlparse(raw_url)
+        self.supabase_url = (
+            f"{parsed.scheme}://{parsed.netloc}" if parsed.scheme and parsed.netloc else raw_url.rstrip("/")
+        )
         self.supabase_key = os.getenv("SUPABASE_KEY", "").strip()
         self.bucket = os.getenv("SUPABASE_RESUME_BUCKET", "resumes").strip()
         self.fallback_path = fallback_path or (
