@@ -43,6 +43,12 @@ async def run_pipeline() -> None:
     discovered = await JobDiscoveryAgent(search_cfg).run(seen_job_ids=seen_ids)
     logger.info("Agent 1 discovered %d new matching jobs.", len(discovered))
     if not discovered:
+        await tracker.notify(
+            "JobAgent run finished: 0 new jobs matched your current Search Filters.\n"
+            "Tip: In your Vercel Dashboard, add 'worldwide' or 'anywhere' to Preferred Locations "
+            "or broaden Target Roles.",
+            subject="JobAgent Run Summary: 0 New Matches",
+        )
         return
 
     # Agent 2: Check eligibility
@@ -54,19 +60,15 @@ async def run_pipeline() -> None:
     )
 
     for job, elig in skipped_jobs:
-        await tracker.save_record(
-            (
-                await tracker.run(
-                    job,
-                    elig,
-                    SubmissionResult(
-                        job_id=job.job_id,
-                        status="skipped_ineligible",
-                        method="none",
-                        notes=elig.disqualification_reason or "",
-                    ),
-                )
-            )
+        await tracker.run(
+            job,
+            elig,
+            SubmissionResult(
+                job_id=job.job_id,
+                status="skipped_ineligible",
+                method="none",
+                notes=elig.disqualification_reason or "",
+            ),
         )
 
     resume_agent = ResumeTailoringAgent(profile, llm)
